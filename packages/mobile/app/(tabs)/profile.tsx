@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert, TextInput,
 import { useAuthStore } from '../../src/stores/auth.store';
 import { useStudentStore } from '../../src/stores/student.store';
 import { api } from '../../src/services/api';
-import { GRADE_INFO } from '@math-tutor/shared';
+import { GRADE_INFO } from '../../src/constants/grades';
 
 const GRADE_OPTIONS = Object.entries(GRADE_INFO).map(([value, info]) => ({
   value,
@@ -98,7 +98,7 @@ export default function ProfileScreen() {
               <View style={styles.studentInfo}>
                 <Text style={styles.studentName}>{student.name}</Text>
                 <Text style={styles.studentGrade}>
-                  {GRADE_INFO[student.grade as keyof typeof GRADE_INFO]?.label}
+                  {GRADE_INFO[student.grade as keyof typeof GRADE_INFO]?.label || student.grade}
                 </Text>
               </View>
             </TouchableOpacity>

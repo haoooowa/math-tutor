@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { useStudentStore } from '../../src/stores/student.store';
 import { useAuthStore } from '../../src/stores/auth.store';
 import { api } from '../../src/services/api';
-import { GRADE_INFO } from '@math-tutor/shared';
+import { GRADE_INFO } from '../../src/constants/grades';
 
 export default function HomeScreen() {
   const { students, activeStudentId, fetchStudents, setActiveStudent, getActiveStudent } = useStudentStore();

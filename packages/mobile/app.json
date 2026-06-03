@@ -19,6 +19,7 @@
     },
     "android": {
       "adaptiveIcon": {
+        "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#4A90D9"
       },
       "package": "com.mathtutor.app"
@@ -27,6 +28,14 @@
       "expo-router",
       "expo-secure-store",
       "expo-sqlite"
-    ]
+    ],
+    "extra": {
+      "router": {
+        "origin": false
+      },
+      "eas": {
+        "projectId": "9a45a8ba-2d5d-45ac-add8-7272936eaa2a"
+      }
+    }
   }
 }

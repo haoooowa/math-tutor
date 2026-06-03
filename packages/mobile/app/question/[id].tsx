@@ -5,7 +5,7 @@ import {
 } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { api } from '../../src/services/api';
-import { DIFFICULTY_LABELS, QUESTION_TYPES } from '@math-tutor/shared';
+import { DIFFICULTY_LABELS, QUESTION_TYPES } from '../../src/constants/question-types';
 
 interface QuestionDetail {
   id: string;
@@ -96,12 +96,12 @@ export default function QuestionDetailScreen() {
       <View style={styles.badgeRow}>
         <View style={styles.typeBadge}>
           <Text style={styles.typeBadgeText}>
-            {QUESTION_TYPES[question.type as keyof typeof QUESTION_TYPES]}
+            {QUESTION_TYPES[question.type as keyof typeof QUESTION_TYPES] || question.type}
           </Text>
         </View>
         <View style={styles.difficultyBadge}>
           <Text style={styles.difficultyBadgeText}>
-            {DIFFICULTY_LABELS[question.difficultyLabel as keyof typeof DIFFICULTY_LABELS]}
+            {DIFFICULTY_LABELS[question.difficultyLabel as keyof typeof DIFFICULTY_LABELS] || question.difficultyLabel}
           </Text>
         </View>
         {question.knowledgePointCode && (

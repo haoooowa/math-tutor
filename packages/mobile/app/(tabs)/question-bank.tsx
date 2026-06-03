@@ -1,5 +1,5 @@
 import { View, Text, StyleSheet, ScrollView, TextInput, TouchableOpacity } from 'react-native';
-import { GRADE_INFO } from '@math-tutor/shared';
+import { GRADE_INFO } from '../../src/constants/grades';
 
 const GRADES = Object.entries(GRADE_INFO);
 

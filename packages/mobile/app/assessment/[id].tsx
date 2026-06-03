@@ -1,11 +1,11 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import {
   View, Text, StyleSheet, TouchableOpacity, ScrollView,
   ActivityIndicator, Alert,
 } from 'react-native';
 import { useLocalSearchParams, router } from 'expo-router';
 import { api } from '../../src/services/api';
-import { DIFFICULTY_LABELS, QUESTION_TYPES } from '@math-tutor/shared';
+import { DIFFICULTY_LABELS, QUESTION_TYPES } from '../../src/constants/question-types';
 
 interface AssessmentInfo {
   assessment: { id: string; status: string; gradeLevel: string };
@@ -41,12 +41,9 @@ export default function AssessmentScreen() {
   const [selectedAnswer, setSelectedAnswer] = useState<string>('');
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<{ correct: boolean; message: string } | null>(null);
-  const [timeSpent, setTimeSpent] = useState(0);
+  const startTimeRef = useRef(Date.now());
 
-  const timerRef = useState(() => {
-    const start = Date.now();
-    return () => Math.floor((Date.now() - start) / 1000);
-  })[0];
+  const getElapsedSeconds = () => Math.floor((Date.now() - startTimeRef.current) / 1000);
 
   // Fetch next question
   const fetchNext = useCallback(async () => {
@@ -63,6 +60,7 @@ export default function AssessmentScreen() {
         return;
       }
       setQuestion(response.data.question);
+      startTimeRef.current = Date.now();
       setProgress((p) => ({
         answered: response.data.progress?.answered ?? p.answered,
         correct: p.correct,
@@ -83,7 +81,7 @@ export default function AssessmentScreen() {
   const handleSubmit = async () => {
     if (!question || !selectedAnswer || submitting) return;
     setSubmitting(true);
-    const elapsed = timerRef();
+    const elapsed = getElapsedSeconds();
 
     try {
       const response = await api.post(`/assessments/${id}/responses`, {
@@ -224,7 +222,7 @@ export default function AssessmentScreen() {
           <View
             style={[
               styles.progressFill,
-              { width: `${Math.min(100, (progress.answered / 25) * 100)}%` },
+              { width: `${Math.min(100, (progress.answered / (question?.totalEstimate || 25)) * 100)}%` },
             ]}
           />
         </View>
@@ -260,8 +258,8 @@ export default function AssessmentScreen() {
           </View>
         )}
 
-        {/* Submit button for choice questions */}
-        {question?.options && question.type !== 'single_choice' && question.type !== 'multi_choice' ? null : question?.options ? (
+        {/* Submit button for choice questions (single_choice has auto-submit below) */}
+        {question?.type === 'single_choice' ? null : question?.options ? (
           <TouchableOpacity
             style={[styles.submitButton, (submitting || !selectedAnswer || !!feedback) && styles.submitButtonDisabled]}
             onPress={handleSubmit}

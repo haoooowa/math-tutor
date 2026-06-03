@@ -90,7 +90,7 @@ export default function ProgressScreen() {
               <View style={styles.overviewItem}>
                 <Text style={styles.overviewValue}>
                   {scoredAssessments.length > 0
-                    ? Math.max(...scoredAssessments.map((a) => Number(a.overviewScore)))
+                    ? Math.max(...scoredAssessments.map((a) => Number(a.overallScore)))
                     : '--'}
                 </Text>
                 <Text style={styles.overviewLabel}>最高分</Text>

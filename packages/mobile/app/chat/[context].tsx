@@ -6,7 +6,7 @@ import {
 import { useLocalSearchParams } from 'expo-router';
 import { useStudentStore } from '../../src/stores/student.store';
 import { api } from '../../src/services/api';
-import { GRADE_INFO } from '@math-tutor/shared';
+import { GRADE_INFO } from '../../src/constants/grades';
 
 interface ChatMessage {
   id: string;
