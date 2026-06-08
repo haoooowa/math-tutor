@@ -1,25 +1,7 @@
 node_modules/
 dist/
+.next/
+.turbo/
+*.log
 .env
 .env.local
-*.tsbuildinfo
-.turbo/
-
-# Expo
-.expo/
-*.jks
-*.p8
-*.p12
-*.key
-*.mobileprovision
-*.orig.*
-android/
-ios/
-
-# Database
-*.db
-*.db-journal
-
-# OS
-.DS_Store
-Thumbs.db

@@ -1,5 +1,43 @@
 import { create } from 'zustand';
-import * as SecureStore from 'expo-secure-store';
+
+// Cross-platform storage: uses SecureStore on native, localStorage on web
+const storage = {
+  async getItem(key: string): Promise<string | null> {
+    if (typeof window !== 'undefined') {
+      return window.localStorage.getItem(key);
+    }
+    try {
+      const { default: SecureStore } = await import('expo-secure-store');
+      return SecureStore.getItemAsync(key);
+    } catch {
+      return null;
+    }
+  },
+  async setItem(key: string, value: string): Promise<void> {
+    if (typeof window !== 'undefined') {
+      window.localStorage.setItem(key, value);
+      return;
+    }
+    try {
+      const { default: SecureStore } = await import('expo-secure-store');
+      return SecureStore.setItemAsync(key, value);
+    } catch {
+      // fallback silently
+    }
+  },
+  async deleteItem(key: string): Promise<void> {
+    if (typeof window !== 'undefined') {
+      window.localStorage.removeItem(key);
+      return;
+    }
+    try {
+      const { default: SecureStore } = await import('expo-secure-store');
+      return SecureStore.deleteItemAsync(key);
+    } catch {
+      // fallback silently
+    }
+  },
+};
 
 const TOKEN_KEY = 'auth_access_token';
 const REFRESH_KEY = 'auth_refresh_token';
@@ -35,25 +73,25 @@ export const useAuthStore = create<AuthState>((set) => ({
   isLoading: true,
 
   setTokens: async (accessToken: string, refreshToken: string) => {
-    await SecureStore.setItemAsync(TOKEN_KEY, accessToken);
-    await SecureStore.setItemAsync(REFRESH_KEY, refreshToken);
+    await storage.setItem(TOKEN_KEY, accessToken);
+    await storage.setItem(REFRESH_KEY, refreshToken);
     set({ accessToken, refreshToken });
   },
 
   setAccessToken: async (token: string) => {
-    await SecureStore.setItemAsync(TOKEN_KEY, token);
+    await storage.setItem(TOKEN_KEY, token);
     set({ accessToken: token });
   },
 
   setUser: async (user: User) => {
-    await SecureStore.setItemAsync(USER_KEY, JSON.stringify(user));
+    await storage.setItem(USER_KEY, JSON.stringify(user));
     set({ user });
   },
 
   login: async (accessToken: string, refreshToken: string, user: User) => {
-    await SecureStore.setItemAsync(TOKEN_KEY, accessToken);
-    await SecureStore.setItemAsync(REFRESH_KEY, refreshToken);
-    await SecureStore.setItemAsync(USER_KEY, JSON.stringify(user));
+    await storage.setItem(TOKEN_KEY, accessToken);
+    await storage.setItem(REFRESH_KEY, refreshToken);
+    await storage.setItem(USER_KEY, JSON.stringify(user));
     set({
       accessToken,
       refreshToken,
@@ -63,9 +101,9 @@ export const useAuthStore = create<AuthState>((set) => ({
   },
 
   logout: async () => {
-    await SecureStore.deleteItemAsync(TOKEN_KEY);
-    await SecureStore.deleteItemAsync(REFRESH_KEY);
-    await SecureStore.deleteItemAsync(USER_KEY);
+    await storage.deleteItem(TOKEN_KEY);
+    await storage.deleteItem(REFRESH_KEY);
+    await storage.deleteItem(USER_KEY);
     set({
       accessToken: null,
       refreshToken: null,
@@ -77,9 +115,9 @@ export const useAuthStore = create<AuthState>((set) => ({
   loadPersistedAuth: async () => {
     try {
       const [token, refresh, userStr] = await Promise.all([
-        SecureStore.getItemAsync(TOKEN_KEY),
-        SecureStore.getItemAsync(REFRESH_KEY),
-        SecureStore.getItemAsync(USER_KEY),
+        storage.getItem(TOKEN_KEY),
+        storage.getItem(REFRESH_KEY),
+        storage.getItem(USER_KEY),
       ]);
 
       if (token && userStr) {
